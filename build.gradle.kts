@@ -3,17 +3,22 @@ plugins {
     application
     id("org.javamodularity.moduleplugin") version "1.8.15"
     id("org.openjfx.javafxplugin") version "0.0.13"
-    id("org.beryx.jlink") version "2.25.0"
+    id("org.beryx.jlink") version "3.2.1"
 }
 
 group = "ru.pogodaklimat"
-version = "1.0-SNAPSHOT"
+version = "1.0.0"
+
+val appName = "pogodaiklimatruPARSER"
+val isWindowsBuild = System.getProperty("os.name").lowercase().contains("win")
+System.setProperty("badass.jlink.jpackage.home", System.getProperty("java.home"))
 
 repositories {
     mavenCentral()
 }
 
 val junitVersion = "5.12.1"
+val junitPlatformVersion = "1.12.1"
 
 java {
     toolchain {
@@ -27,7 +32,7 @@ tasks.withType<JavaCompile> {
 
 application {
     mainModule.set("ru.pogodaklimat.parser")
-    mainClass.set("ru.pogodaklimat.parser.HelloApplication")
+    mainClass.set("ru.pogodaklimat.parser.MainApplication")
 }
 
 javafx {
@@ -36,8 +41,11 @@ javafx {
 }
 
 dependencies {
+    implementation("org.jsoup:jsoup:1.17.2")
+
     testImplementation("org.junit.jupiter:junit-jupiter-api:${junitVersion}")
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:${junitVersion}")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:${junitPlatformVersion}")
 }
 
 tasks.withType<Test> {
@@ -45,9 +53,43 @@ tasks.withType<Test> {
 }
 
 jlink {
-    imageZip.set(layout.buildDirectory.file("/distributions/app-${javafx.platform.classifier}.zip"))
+    imageName.set(appName)
+    imageZip.set(layout.buildDirectory.file("distributions/$appName-${javafx.platform.classifier}.zip"))
     options.set(listOf("--strip-debug", "--compress", "2", "--no-header-files", "--no-man-pages"))
     launcher {
-        name = "app"
+        name = appName
+    }
+    jpackage {
+        jpackageHome = System.getProperty("java.home")
+        imageName = appName
+        installerName = "$appName-$version"
+        appVersion = version.toString()
+        vendor = "pogodaiklimat.ru PARSER"
+
+        if (isWindowsBuild) {
+            installerType = "exe"
+            installerOptions = listOf(
+                "--win-dir-chooser",
+                "--win-menu",
+                "--win-menu-group", appName,
+                "--win-per-user-install",
+                "--win-shortcut"
+            )
+        } else {
+            skipInstaller = true
+        }
+    }
+}
+
+tasks.register<Zip>("windowsPortableZip") {
+    group = "distribution"
+    description = "Builds a portable Windows ZIP with $appName.exe and bundled runtime. Run this task on Windows."
+    dependsOn("jpackageImage")
+    onlyIf { isWindowsBuild }
+
+    archiveFileName.set("$appName-$version-windows-x64-portable.zip")
+    destinationDirectory.set(layout.buildDirectory.dir("distributions"))
+    from(layout.buildDirectory.dir("jpackage/$appName")) {
+        into(appName)
     }
 }
