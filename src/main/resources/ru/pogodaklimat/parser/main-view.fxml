@@ -52,6 +52,7 @@
                 <ComboBox fx:id="stationComboBox" promptText="Выберите найденную станцию" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
                 <Button fx:id="loadButton" text="Загрузить летопись" onAction="#onLoadChronicle" disable="true"/>
                 <Button fx:id="exportButton" text="Сохранить Excel" onAction="#onExportExcel" disable="true"/>
+                <Button fx:id="calculationExportButton" text="Excel с расчетами" onAction="#onExportCalculationExcel" disable="true"/>
             </HBox>
 
             <Label fx:id="statusLabel" text="Введите город, выберите станцию и загрузите таблицу." styleClass="status"/>

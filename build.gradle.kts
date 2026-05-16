@@ -3,7 +3,7 @@ plugins {
     application
     id("org.javamodularity.moduleplugin") version "1.8.15"
     id("org.openjfx.javafxplugin") version "0.0.13"
-    id("org.beryx.jlink") version "2.25.0"
+    id("org.beryx.jlink") version "3.2.1"
 }
 
 group = "ru.pogodaklimat"
@@ -11,6 +11,7 @@ version = "1.0.0"
 
 val appName = "pogodaiklimatruPARSER"
 val isWindowsBuild = System.getProperty("os.name").lowercase().contains("win")
+System.setProperty("badass.jlink.jpackage.home", System.getProperty("java.home"))
 
 repositories {
     mavenCentral()
@@ -59,6 +60,7 @@ jlink {
         name = appName
     }
     jpackage {
+        jpackageHome = System.getProperty("java.home")
         imageName = appName
         installerName = "$appName-$version"
         appVersion = version.toString()

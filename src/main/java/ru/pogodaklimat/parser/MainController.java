@@ -23,6 +23,7 @@ import java.util.List;
 
 public class MainController {
     private static final String APP_TITLE = "pogodaiklimat.ru PARSER";
+    private static final String CALCULATION_FILE_PREFIX = "расчет_";
 
     @FXML
     private TextField cityField;
@@ -35,6 +36,8 @@ public class MainController {
     @FXML
     private Button exportButton;
     @FXML
+    private Button calculationExportButton;
+    @FXML
     private Label statusLabel;
     @FXML
     private Label tableTitleLabel;
@@ -45,6 +48,7 @@ public class MainController {
 
     private final PogodaKlimatClient client = new PogodaKlimatClient();
     private final ExcelExporter exporter = new ExcelExporter();
+    private final CalculatedExcelExporter calculatedExporter = new CalculatedExcelExporter();
     private ChronicleTable currentTable;
 
     @FXML
@@ -96,6 +100,7 @@ public class MainController {
                     currentTable = table;
                     renderTable(table);
                     exportButton.setDisable(false);
+                    calculationExportButton.setDisable(false);
                     statusLabel.setText("Летопись загружена. Источник: " + table.sourceUrl());
                 }
         );
@@ -128,6 +133,32 @@ public class MainController {
     }
 
     @FXML
+    private void onExportCalculationExcel() {
+        if (currentTable == null) {
+            showMessage(Alert.AlertType.INFORMATION, "Сначала загрузите летопись.");
+            return;
+        }
+
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Сохранить Excel с расчетами");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Excel Workbook (*.xlsx)", "*.xlsx"));
+        chooser.setInitialFileName(CALCULATION_FILE_PREFIX + fileName(currentTable.stationName()) + ".xlsx");
+
+        File file = chooser.showSaveDialog(calculationExportButton.getScene().getWindow());
+        if (file == null) {
+            return;
+        }
+
+        try {
+            Path path = ensureXlsxExtension(file).toPath();
+            calculatedExporter.save(currentTable, path);
+            statusLabel.setText("Файл с расчетами сохранен: " + path);
+        } catch (Exception exception) {
+            showMessage(Alert.AlertType.ERROR, "Не удалось сохранить файл с расчетами: " + exception.getMessage());
+        }
+    }
+
+    @FXML
     private void onFeaturePlaceholder() {
         showMessage(Alert.AlertType.INFORMATION, "Будет реализовано позже.");
     }
@@ -136,6 +167,7 @@ public class MainController {
         searchButton.setDisable(true);
         loadButton.setDisable(true);
         exportButton.setDisable(currentTable == null);
+        calculationExportButton.setDisable(currentTable == null);
         statusLabel.setText(runningText);
 
         Task<T> task = new Task<>() {
@@ -149,12 +181,14 @@ public class MainController {
             searchButton.setDisable(false);
             loadButton.setDisable(stationComboBox.getSelectionModel().getSelectedItem() == null);
             exportButton.setDisable(currentTable == null);
+            calculationExportButton.setDisable(currentTable == null);
             success.accept(task.getValue());
         });
         task.setOnFailed(event -> {
             searchButton.setDisable(false);
             loadButton.setDisable(stationComboBox.getSelectionModel().getSelectedItem() == null);
             exportButton.setDisable(currentTable == null);
+            calculationExportButton.setDisable(currentTable == null);
             Throwable error = task.getException();
             statusLabel.setText("Ошибка: " + error.getMessage());
             showMessage(Alert.AlertType.ERROR, "Операция не выполнена: " + error.getMessage());
@@ -188,6 +222,7 @@ public class MainController {
     private void resetTable() {
         currentTable = null;
         exportButton.setDisable(true);
+        calculationExportButton.setDisable(true);
         tableTitleLabel.setText("Таблица появится после загрузки летописи");
         rowsLabel.setText("");
         chronicleTableView.getColumns().clear();
