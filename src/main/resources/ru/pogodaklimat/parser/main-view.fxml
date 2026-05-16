@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="ru.pogodaklimat.parser.MainController"
+            styleClass="app-root">
+    <left>
+        <VBox prefWidth="230.0" spacing="8.0" styleClass="side-menu">
+            <padding>
+                <Insets bottom="18.0" left="18.0" right="18.0" top="18.0"/>
+            </padding>
+            <Label text="Разделы сайта" styleClass="side-title"/>
+            <Button maxWidth="Infinity" text="Метеоновости" onAction="#onFeaturePlaceholder" styleClass="menu-button"/>
+            <Button maxWidth="Infinity" text="Погода сегодня" onAction="#onFeaturePlaceholder" styleClass="menu-button"/>
+            <Button maxWidth="Infinity" text="Прогнозы погоды" onAction="#onFeaturePlaceholder" styleClass="menu-button"/>
+            <Button maxWidth="Infinity" text="Климатический монитор" onAction="#onFeaturePlaceholder" styleClass="menu-button"/>
+            <Button maxWidth="Infinity" text="Климат мира" onAction="#onFeaturePlaceholder" styleClass="menu-button"/>
+            <Button maxWidth="Infinity" text="Архивы погоды" onAction="#onFeaturePlaceholder" styleClass="menu-button"/>
+            <Button maxWidth="Infinity" text="Летопись погоды" styleClass="menu-button-active"/>
+            <Button maxWidth="Infinity" text="Погода в мире" onAction="#onFeaturePlaceholder" styleClass="menu-button"/>
+            <Button maxWidth="Infinity" text="Метеокарты" onAction="#onFeaturePlaceholder" styleClass="menu-button"/>
+        </VBox>
+    </left>
+
+    <center>
+        <VBox spacing="14.0" styleClass="content">
+            <padding>
+                <Insets bottom="18.0" left="22.0" right="22.0" top="18.0"/>
+            </padding>
+
+            <VBox spacing="5.0">
+                <Label text="pogodaiklimat.ru PARSER" styleClass="page-title"/>
+                <Label text="Раздел: Летопись погоды. Поиск станции и загрузка таблицы за весь доступный период."
+                       styleClass="page-subtitle"/>
+            </VBox>
+
+            <HBox spacing="10.0" styleClass="toolbar">
+                <TextField fx:id="cityField" promptText="Например: Москва" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                <Button fx:id="searchButton" text="Найти станции" onAction="#onSearchStations"/>
+            </HBox>
+
+            <HBox spacing="10.0" styleClass="toolbar">
+                <ComboBox fx:id="stationComboBox" promptText="Выберите найденную станцию" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                <Button fx:id="loadButton" text="Загрузить летопись" onAction="#onLoadChronicle" disable="true"/>
+                <Button fx:id="exportButton" text="Сохранить Excel" onAction="#onExportExcel" disable="true"/>
+            </HBox>
+
+            <Label fx:id="statusLabel" text="Введите город, выберите станцию и загрузите таблицу." styleClass="status"/>
+
+            <VBox spacing="8.0" VBox.vgrow="ALWAYS">
+                <HBox spacing="10.0">
+                    <Label fx:id="tableTitleLabel" styleClass="table-title" HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="rowsLabel" styleClass="rows-label"/>
+                </HBox>
+                <TableView fx:id="chronicleTableView" VBox.vgrow="ALWAYS"/>
+            </VBox>
+        </VBox>
+    </center>
+</BorderPane>

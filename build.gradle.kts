@@ -14,6 +14,7 @@ repositories {
 }
 
 val junitVersion = "5.12.1"
+val junitPlatformVersion = "1.12.1"
 
 java {
     toolchain {
@@ -27,7 +28,7 @@ tasks.withType<JavaCompile> {
 
 application {
     mainModule.set("ru.pogodaklimat.parser")
-    mainClass.set("ru.pogodaklimat.parser.HelloApplication")
+    mainClass.set("ru.pogodaklimat.parser.MainApplication")
 }
 
 javafx {
@@ -36,8 +37,11 @@ javafx {
 }
 
 dependencies {
+    implementation("org.jsoup:jsoup:1.17.2")
+
     testImplementation("org.junit.jupiter:junit-jupiter-api:${junitVersion}")
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:${junitVersion}")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:${junitPlatformVersion}")
 }
 
 tasks.withType<Test> {
